@@ -1,138 +1,516 @@
-from pathlib import Path
-import zipfile, textwrap
-
-out = Path("/mnt/data/new_year_gift")
-out.mkdir(exist_ok=True)
-
-html = r'''<!doctype html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#210914">
-<title>هدية صغيرة بمناسبة 2027</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{--wine:#260b17;--wine2:#451326;--gold:#e8d19a;--cream:#fff8e9;--ink:#351923}
-*{box-sizing:border-box}
-body{margin:0;min-height:100svh;color:var(--cream);font-family:"Amiri",serif;background:radial-gradient(ellipse at 50% 15%,#57182e 0,#2a0b19 48%,#150710 100%);overflow-x:hidden}
-#stars{position:fixed;inset:0;pointer-events:none;overflow:hidden}
-.star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff0cf;opacity:.5;animation:twinkle 3s infinite ease-in-out alternate}
-@keyframes twinkle{to{opacity:.12;transform:scale(.5)}}
-main{position:relative;z-index:1;min-height:100svh;display:grid;place-items:center;padding:28px 18px}
-.screen{width:min(100%,520px);text-align:center;animation:appear .8s ease both}
-@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.year{font:500 clamp(76px,18vw,112px)/.9 "Cormorant Garamond",serif;letter-spacing:5px;color:var(--gold);text-shadow:0 5px 30px #e8d19a22}
-.eyebrow{font:500 14px "Cormorant Garamond",serif;letter-spacing:5px;color:#e8d19ab8;margin:18px 0 22px}
-h1{font-size:clamp(28px,7vw,38px);font-weight:400;margin:0 0 28px}
-.rule{height:1px;background:linear-gradient(90deg,transparent,#b99569aa,transparent);margin:24px 0}
-.timer{direction:ltr;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.unit{background:linear-gradient(145deg,#68213b,#3b1024);border:1px solid #a85b74aa;border-radius:12px;padding:12px 4px 8px;box-shadow:0 12px 28px #0004,inset 0 1px #ffffff18}
-.num{font:500 clamp(28px,7vw,40px) "Cormorant Garamond",serif;color:#fff4df}
-.unit small{display:block;font-size:14px;color:#e8d19acb;margin-top:2px}
-.note{font-size:19px;color:#ead9c5;line-height:1.8;margin:22px 0 0}
-button{font:700 19px "Amiri",serif;color:#381323;background:linear-gradient(135deg,#f4dfaa,#d8b66f);border:0;border-radius:999px;padding:12px 28px;cursor:pointer;box-shadow:0 8px 24px #0005;transition:transform .2s}
-button:active{transform:scale(.97)}
-.hidden{display:none!important}
-.greeting{font:500 clamp(42px,10vw,58px) "Cormorant Garamond",serif;direction:ltr;color:#fff7e9;margin:0 0 12px}
-.to{font-size:24px;color:var(--gold);margin:0 0 28px}
-.envelope-wrap{perspective:900px;margin:0 auto 20px;width:min(88%,390px)}
-.envelope{height:210px;position:relative;border:1px solid #c17c8c88;border-radius:7px;background:linear-gradient(145deg,#842b4c,#54152f);box-shadow:0 22px 50px #0006;cursor:pointer;display:grid;place-items:center;overflow:hidden;transition:transform .5s}
-.envelope:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,transparent 49.5%,#a94b68 50%,transparent 50.7%),linear-gradient(35deg,transparent 49.5%,#a94b68 50%,transparent 50.7%);opacity:.8}
-.seal{position:relative;z-index:1;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff0bd,#d7b66d);color:#6a3040;font-size:40px;box-shadow:0 5px 18px #16030b88}
-.hint{font-size:18px;color:#e7d3bf;margin:16px 0}
-.letter{background:var(--cream);color:var(--ink);border:7px double #d6c7b2;border-radius:9px;padding:28px 22px;min-height:300px;text-align:center;box-shadow:0 20px 55px #0007;animation:letterIn .8s ease both}
-@keyframes letterIn{from{opacity:0;transform:translateY(30px) scale(.97)}to{opacity:1;transform:none}}
-.letter h2{color:#70243e;font-size:28px;margin:0 0 12px}
-.letter p{font-size:23px;line-height:1.9;white-space:pre-line;margin:0}
-.signature{margin-top:22px!important;color:#8c6b55;font-size:19px!important}
-.footer{font-size:13px;color:#d9bfa888;margin-top:28px}
-#confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
-@media(max-width:360px){.timer{gap:6px}.unit{padding:9px 2px}.letter{padding:22px 14px}}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 | إلى MARO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Playfair+Display:wght@500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #4a0e1b;
+      --bg-bottom: #190409;
+      --gold: #e7c97a;
+      --gold-dark: #b9933f;
+      --card-bg: #2e0912;
+      --card-border: rgba(231, 201, 122, 0.28);
+      --cream: #f8f1e7;
+      --envelope-main: #6b1528;
+      --envelope-flap: #801b32;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, var(--bg-top) 0%, #2a0710 45%, var(--bg-bottom) 100%);
+      color: var(--cream);
+      font-family: 'Tajawal', sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 20px;
+    }
+
+    #bg-canvas, #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #bg-canvas { z-index: 0; }
+    #confetti-canvas { z-index: 5; }
+
+    .screen {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.8s ease forwards;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* شاشة العد التنازلي */
+    .year {
+      font-family: 'Playfair Display', serif;
+      font-size: 72px;
+      letter-spacing: 6px;
+      color: var(--gold);
+      line-height: 1;
+      text-shadow: 0 4px 24px rgba(231, 201, 122, 0.25);
+    }
+
+    .subtitle-en {
+      margin-top: 10px;
+      font-size: 13px;
+      letter-spacing: 5px;
+      color: rgba(248, 241, 231, 0.72);
+    }
+
+    .subtitle-ar {
+      margin-top: 18px;
+      font-family: 'Amiri', serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--cream);
+    }
+
+    .countdown {
+      margin-top: 34px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      width: 100%;
+      direction: ltr;
+    }
+
+    .time-box {
+      background: rgba(46, 9, 18, 0.88);
+      border: 1px solid var(--card-border);
+      border-radius: 10px;
+      padding: 14px 6px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .time-val {
+      font-family: 'Playfair Display', serif;
+      font-size: 30px;
+      color: var(--cream);
+      display: block;
+    }
+
+    .time-label {
+      font-size: 12px;
+      color: rgba(248, 241, 231, 0.68);
+      margin-top: 6px;
+      display: block;
+    }
+
+    .hint-date {
+      margin-top: 32px;
+      font-size: 15px;
+      color: rgba(248, 241, 231, 0.82);
+    }
+
+    /* شاشة الاحتفال */
+    .happy-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 46px;
+      color: var(--cream);
+      text-shadow: 0 6px 28px rgba(231, 201, 122, 0.3);
+      line-height: 1.2;
+    }
+    .happy-name {
+      margin-top: 14px;
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      letter-spacing: 3px;
+      color: var(--gold);
+    }
+
+    /* شاشة الظرف */
+    .to-label {
+      font-family: 'Amiri', serif;
+      font-size: 36px;
+      margin-bottom: 26px;
+      color: var(--cream);
+    }
+
+    .envelope-wrap {
+      cursor: pointer;
+      position: relative;
+      width: 300px;
+      height: 195px;
+      perspective: 900px;
+      transition: transform 0.3s ease;
+    }
+    .envelope-wrap:hover {
+      transform: scale(1.03);
+    }
+
+    .envelope-body {
+      width: 100%;
+      height: 100%;
+      background: var(--envelope-main);
+      border-radius: 8px;
+      position: relative;
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(231, 201, 122, 0.25);
+      overflow: hidden;
+    }
+
+    .envelope-body::before,
+    .envelope-body::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+    }
+    .envelope-body::before {
+      left: 0;
+      border-width: 98px 0 98px 150px;
+      border-color: transparent transparent transparent rgba(0, 0, 0, 0.14);
+    }
+    .envelope-body::after {
+      right: 0;
+      border-width: 98px 150px 98px 0;
+      border-color: transparent rgba(0, 0, 0, 0.18) transparent transparent;
+    }
+
+    .envelope-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 150px solid transparent;
+      border-right: 150px solid transparent;
+      border-top: 108px solid var(--envelope-flap);
+      transform-origin: top center;
+      transition: transform 0.7s ease;
+      z-index: 3;
+      filter: drop-shadow(0 6px 10px rgba(0,0,0,0.28));
+    }
+
+    .envelope-wrap.open .envelope-flap {
+      transform: rotateX(180deg);
+    }
+
+    .wax-seal {
+      position: absolute;
+      top: 82px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f7e4a6, var(--gold) 55%, var(--gold-dark) 100%);
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45), inset 0 2px 4px rgba(255,255,255,0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      color: #4a0e1b;
+      z-index: 4;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .envelope-wrap.open .wax-seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.7);
+    }
+
+    .tap-hint {
+      margin-top: 22px;
+      font-size: 16px;
+      color: rgba(248, 241, 231, 0.78);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+
+    /* شاشة الجواب */
+    .letter-label {
+      font-family: 'Amiri', serif;
+      font-size: 26px;
+      color: var(--gold);
+      margin-bottom: 14px;
+    }
+
+    .letter-card {
+      background: var(--cream);
+      color: #350d16;
+      width: 100%;
+      border-radius: 10px;
+      padding: 30px 24px 26px;
+      box-shadow: 0 25px 55px rgba(0, 0, 0, 0.55);
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+      border: 2px solid rgba(185, 147, 63, 0.3);
+    }
+
+    .ribbon {
+      position: absolute;
+      top: 14px;
+      left: -34px;
+      width: 130px;
+      height: 18px;
+      background: #7b182e;
+      transform: rotate(-42deg);
+      box-shadow: 0 3px 8px rgba(0,0,0,0.25);
+    }
+
+    .letter-to {
+      font-family: 'Playfair Display', serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: #6b1528;
+      margin-bottom: 16px;
+      direction: ltr;
+    }
+
+    .letter-body {
+      font-family: 'Amiri', serif;
+      font-size: 22px;
+      line-height: 1.9;
+      color: #350d16;
+      white-space: pre-line;
+    }
+
+    .letter-from {
+      margin-top: 24px;
+      font-family: 'Playfair Display', serif;
+      font-size: 20px;
+      color: #6b1528;
+      direction: ltr;
+    }
+  </style>
 </head>
 <body>
-<div id="stars"></div><canvas id="confetti"></canvas>
-<main>
-<section class="screen" id="intro">
-  <div class="year">2027</div><div class="eyebrow">A NEW YEAR · A NEW CHAPTER</div>
-  <h1>العدّ التنازلي</h1>
-  <div class="rule"></div>
-  <div class="timer">
-    <div class="unit"><div class="num" id="days">00</div><small>يوم</small></div>
-    <div class="unit"><div class="num" id="hours">00</div><small>ساعة</small></div>
-    <div class="unit"><div class="num" id="minutes">00</div><small>دقيقة</small></div>
-    <div class="unit"><div class="num" id="seconds">00</div><small>ثانية</small></div>
-  </div>
-  <div class="rule"></div>
-  <p class="note">في آخر لحظات السنة… فيه هدية صغيرة مستنياك ✨</p>
-  <button id="start" style="margin-top:22px">افتح هديتك</button>
-</section>
 
-<section class="screen hidden" id="welcome">
-  <p class="greeting">Happy New Year</p>
-  <p class="to" id="welcomeName">إلى شخص مميز</p>
-  <div class="envelope-wrap"><div class="envelope" id="envelope" role="button" tabindex="0" aria-label="افتح الظرف"><div class="seal">✳</div></div></div>
-  <p class="hint">دوس على الظرف علشان تشوف المفاجأة</p>
-</section>
+  <canvas id="bg-canvas"></canvas>
+  <canvas id="confetti-canvas"></canvas>
 
-<section class="screen hidden" id="letterScreen">
-  <p class="to">رسالة صغيرة ليك</p>
-  <article class="letter">
-    <h2 id="letterName">إلى شخص مميز</h2>
-    <p id="message"></p>
-    <p class="signature" id="signature"></p>
-  </article>
-  <p class="footer">بداية سنة جديدة… وأمنيات حلوة ليك 🤍</p>
-</section>
-</main>
-<script>
-// عدّل البيانات دي قبل ما تبعت الهدية:
-const GIFT = {
-  name: "اسم الشخص",
-  message: "سنة جديدة بدأت، ويا رب تكون مليانة راحة وفرحة ونجاحات.\nشكرًا على وجودك وعلى كل لحظة حلوة، وأتمنى السنة دي تحققلك كل اللي بتتمناه.\nكل سنة وإنت بخير، وتفضل دايمًا منوّر الدنيا بطريقتك.",
-  from: "من شخص بيتمنالك كل خير"
-};
-const $=id=>document.getElementById(id);
-$("welcomeName").textContent="إلى "+GIFT.name;
-$("letterName").textContent=GIFT.name;
-$("message").textContent=GIFT.message;
-$("signature").textContent=GIFT.from;
-const target=new Date("2027-01-01T00:00:00+02:00").getTime();
-function tick(){let d=Math.max(0,target-Date.now());let vals=[Math.floor(d/86400000),Math.floor(d/3600000)%24,Math.floor(d/60000)%60,Math.floor(d/1000)%60];["days","hours","minutes","seconds"].forEach((id,i)=>$(id).textContent=String(vals[i]).padStart(2,"0"))}
-tick();setInterval(tick,1000);
-$("start").onclick=()=>{ $("intro").classList.add("hidden");$("welcome").classList.remove("hidden");burst(); };
-function openLetter(){$("welcome").classList.add("hidden");$("letterScreen").classList.remove("hidden");burst();}
-$("envelope").onclick=openLetter;$("envelope").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openLetter()}};
-const stars=$("stars");for(let i=0;i<85;i++){let s=document.createElement("i");s.className="star";s.style.left=Math.random()*100+"%";s.style.top=Math.random()*100+"%";s.style.animationDelay=Math.random()*4+"s";s.style.opacity=.15+Math.random()*.6;stars.appendChild(s)}
-const canvas=$("confetti"),ctx=canvas.getContext("2d");let bits=[],raf;
-function resize(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}addEventListener("resize",resize);resize();
-function burst(){let w=innerWidth;for(let i=0;i<110;i++)bits.push({x:w/2+(Math.random()-.5)*100,y:innerHeight*.38,vx:(Math.random()-.5)*7,vy:-Math.random()*8-2,life:90+Math.random()*50,size:2+Math.random()*4,rot:Math.random()*6});if(!raf)animate()}
-function animate(){ctx.clearRect(0,0,innerWidth,innerHeight);bits=bits.filter(b=>b.life-->0&&b.y<innerHeight+20);for(let b of bits){b.x+=b.vx;b.y+=b.vy;b.vy+=.13;b.rot+=.08;ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.rot);ctx.fillStyle=["#e8d19a","#fff1d5","#b65c78","#f3c9d4"][Math.floor(Math.random()*4)];ctx.fillRect(-b.size/2,-b.size/2,b.size,b.size*1.7);ctx.restore()}if(bits.length)raf=requestAnimationFrame(animate);else{cancelAnimationFrame(raf);raf=null}}
-</script>
-</body></html>'''
+  <!-- 1) شاشة العد التنازلي -->
+  <section id="countdown-screen" class="screen active">
+    <div class="year">2027</div>
+    <div class="subtitle-en">NEW YEAR</div>
+    <div class="subtitle-ar">العد التنازلي</div>
 
-(out / "index.html").write_text(html, encoding="utf-8")
-readme = """هدية رأس السنة 2027 — نسخة مجانية
+    <div class="countdown">
+      <div class="time-box">
+        <span id="days" class="time-val">00</span>
+        <span class="time-label">يوم</span>
+      </div>
+      <div class="time-box">
+        <span id="hours" class="time-val">00</span>
+        <span class="time-label">ساعة</span>
+      </div>
+      <div class="time-box">
+        <span id="minutes" class="time-val">00</span>
+        <span class="time-label">دقيقة</span>
+      </div>
+      <div class="time-box">
+        <span id="seconds" class="time-val">00</span>
+        <span class="time-label">ثانية</span>
+      </div>
+    </div>
 
-1) افتح index.html في أي متصفح لمعاينة الموقع.
-2) لتخصيص الهدية، افتح الملف بمحرر نصوص وابحث عن:
-   const GIFT = {
-   غيّر name للاسم، وmessage للرسالة، وfrom لاسم المُرسل.
-3) للنشر المجاني: أنشئ حسابًا على Vercel، ثم اختر Add New > Project،
-   وارفع مجلد المشروع أو اربطه بمستودع GitHub. اجعل مجلد المشروع هو الجذر
-   وانشره كـ static site. لا يحتاج إلى build command.
-4) بعد النشر سيعطيك Vercel رابطًا يمكنك إرساله.
+    <p class="hint-date">الهدية هتتفتح ليلة 31 ديسمبر الساعة 12</p>
+  </section>
 
-ملاحظة: العداد مضبوط على منتصف الليل بتوقيت مصر يوم 1 يناير 2027.
-الخطوط الخارجية تحتاج اتصال إنترنت؛ الموقع نفسه يعمل بدونها بخط بديل.
-"""
-(out / "README.txt").write_text(readme, encoding="utf-8")
-zip_path = Path("/mnt/data/new_year_gift_2027.zip")
-with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
-    for p in out.iterdir():
-        z.write(p, arcname=p.name)
-print(f"Created: {zip_path} ({zip_path.stat().st_size} bytes)")
-print(f"Preview file: {out / 'index.html'}")
+  <!-- 2) شاشة Happy New Year -->
+  <section id="celebrate-screen" class="screen">
+    <div class="happy-title">Happy New Year</div>
+    <div class="happy-name">MARO</div>
+  </section>
+
+  <!-- 3) شاشة الظرف -->
+  <section id="envelope-screen" class="screen">
+    <div class="to-label">إلى MARO</div>
+    <div id="envelope" class="envelope-wrap" role="button" aria-label="افتح الظرف">
+      <div class="envelope-flap"></div>
+      <div class="wax-seal">✳</div>
+      <div class="envelope-body"></div>
+    </div>
+    <div class="tap-hint">دوس على الظرف</div>
+  </section>
+
+  <!-- 4) شاشة الجواب -->
+  <section id="letter-screen" class="screen">
+    <div class="letter-label">جواب</div>
+    <div class="letter-card">
+      <div class="ribbon"></div>
+      <div class="letter-to">MARO,</div>
+      <p class="letter-body">سنة عدت ب حاجات كتير ومشاكل و حاجات حلوة وفيها حاجات كتير مش هتتنسي حابب اقولك انك هتفضلي اقرب حد لقلبي واكتر حد غالي عندي ايا كان الي بيحصل واي مشاكل واي زعل بنا بتمنالك سنة كلها فرحة ونجاح وربنا يكون معاكي فكل خطوة علطول ماي ڤاڤ جيرل وبتمني اننا نفضل مع بعض علطول كدا وميبقاش بنا زعل ابدا ❤️</p>
+      <div class="letter-from">From fady</div>
+    </div>
+  </section>
+
+  <script>
+    // منتصف ليل 1 يناير 2027 بتوقيت القاهرة (UTC+2)
+    const targetDate = new Date("2027-01-01T00:00:00+02:00").getTime();
+
+    const screens = {
+      countdown: document.getElementById('countdown-screen'),
+      celebrate: document.getElementById('celebrate-screen'),
+      envelope: document.getElementById('envelope-screen'),
+      letter: document.getElementById('letter-screen'),
+    };
+
+    function showScreen(name) {
+      Object.values(screens).forEach(s => s.classList.remove('active'));
+      screens[name].classList.add('active');
+    }
+
+    function pad(n) {
+      return String(n).padStart(2, '0');
+    }
+
+    let openedSequence = false;
+    function startCelebration() {
+      if (openedSequence) return;
+      openedSequence = true;
+      showScreen('celebrate');
+      launchConfetti();
+      setTimeout(() => {
+        showScreen('envelope');
+      }, 3200);
+    }
+
+    const timer = setInterval(() => {
+      const now = Date.now();
+      const diff = targetDate - now;
+
+      if (diff <= 0) {
+        clearInterval(timer);
+        document.getElementById('days').textContent = '00';
+        document.getElementById('hours').textContent = '00';
+        document.getElementById('minutes').textContent = '00';
+        document.getElementById('seconds').textContent = '00';
+        startCelebration();
+        return;
+      }
+
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+
+      document.getElementById('days').textContent = pad(d);
+      document.getElementById('hours').textContent = pad(h);
+      document.getElementById('minutes').textContent = pad(m);
+      document.getElementById('seconds').textContent = pad(s);
+    }, 1000);
+
+    // فتح الظرف
+    const envelope = document.getElementById('envelope');
+    envelope.addEventListener('click', () => {
+      envelope.classList.add('open');
+      setTimeout(() => showScreen('letter'), 850);
+    });
+
+    // خلفية النقاط المضيئة
+    const bgCanvas = document.getElementById('bg-canvas');
+    const bgCtx = bgCanvas.getContext('2d');
+    let stars = [];
+
+    function resizeCanvases() {
+      bgCanvas.width = window.innerWidth;
+      bgCanvas.height = window.innerHeight;
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      stars = Array.from({ length: 55 }, () => ({
+        x: Math.random() * bgCanvas.width,
+        y: Math.random() * bgCanvas.height,
+        r: Math.random() * 1.8 + 0.5,
+        vy: Math.random() * 0.25 + 0.08,
+        a: Math.random() * 0.7 + 0.2
+      }));
+    }
+
+    function drawStars() {
+      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+      stars.forEach(s => {
+        s.y -= s.vy;
+        if (s.y < 0) { s.y = bgCanvas.height; s.x = Math.random() * bgCanvas.width; }
+        bgCtx.beginPath();
+        bgCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        bgCtx.fillStyle = `rgba(248, 241, 231, ${s.a})`;
+        bgCtx.fill();
+      });
+      requestAnimationFrame(drawStars);
+    }
+
+    // تأثير الكونفيتي عند الاحتفال
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const cCtx = confettiCanvas.getContext('2d');
+    let particles = [];
+
+    function launchConfetti() {
+      const colors = ['#e7c97a', '#f8f1e7', '#d87a8b', '#b9933f', '#ffffff'];
+      for (let i = 0; i < 120; i++) {
+        particles.push({
+          x: confettiCanvas.width / 2,
+          y: confettiCanvas.height / 2,
+          vx: (Math.random() - 0.5) * 10,
+          vy: (Math.random() - 0.7) * 11,
+          size: Math.random() * 4 + 2,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1
+        });
+      }
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      particles = particles.filter(p => p.alpha > 0.02);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.14;
+        p.alpha -= 0.008;
+        cCtx.globalAlpha = p.alpha;
+        cCtx.fillStyle = p.color;
+        cCtx.beginPath();
+        cCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        cCtx.fill();
+      });
+      cCtx.globalAlpha = 1;
+      if (particles.length > 0) requestAnimationFrame(animateConfetti);
+    }
+
+    window.addEventListener('resize', resizeCanvases);
+    resizeCanvases();
+    drawStars();
+  </script>
+</body>
+</html>
