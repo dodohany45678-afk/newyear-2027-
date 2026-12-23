@@ -1,0 +1,138 @@
+from pathlib import Path
+import zipfile, textwrap
+
+out = Path("/mnt/data/new_year_gift")
+out.mkdir(exist_ok=True)
+
+html = r'''<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#210914">
+<title>هدية صغيرة بمناسبة 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--wine:#260b17;--wine2:#451326;--gold:#e8d19a;--cream:#fff8e9;--ink:#351923}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;color:var(--cream);font-family:"Amiri",serif;background:radial-gradient(ellipse at 50% 15%,#57182e 0,#2a0b19 48%,#150710 100%);overflow-x:hidden}
+#stars{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.star{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff0cf;opacity:.5;animation:twinkle 3s infinite ease-in-out alternate}
+@keyframes twinkle{to{opacity:.12;transform:scale(.5)}}
+main{position:relative;z-index:1;min-height:100svh;display:grid;place-items:center;padding:28px 18px}
+.screen{width:min(100%,520px);text-align:center;animation:appear .8s ease both}
+@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.year{font:500 clamp(76px,18vw,112px)/.9 "Cormorant Garamond",serif;letter-spacing:5px;color:var(--gold);text-shadow:0 5px 30px #e8d19a22}
+.eyebrow{font:500 14px "Cormorant Garamond",serif;letter-spacing:5px;color:#e8d19ab8;margin:18px 0 22px}
+h1{font-size:clamp(28px,7vw,38px);font-weight:400;margin:0 0 28px}
+.rule{height:1px;background:linear-gradient(90deg,transparent,#b99569aa,transparent);margin:24px 0}
+.timer{direction:ltr;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.unit{background:linear-gradient(145deg,#68213b,#3b1024);border:1px solid #a85b74aa;border-radius:12px;padding:12px 4px 8px;box-shadow:0 12px 28px #0004,inset 0 1px #ffffff18}
+.num{font:500 clamp(28px,7vw,40px) "Cormorant Garamond",serif;color:#fff4df}
+.unit small{display:block;font-size:14px;color:#e8d19acb;margin-top:2px}
+.note{font-size:19px;color:#ead9c5;line-height:1.8;margin:22px 0 0}
+button{font:700 19px "Amiri",serif;color:#381323;background:linear-gradient(135deg,#f4dfaa,#d8b66f);border:0;border-radius:999px;padding:12px 28px;cursor:pointer;box-shadow:0 8px 24px #0005;transition:transform .2s}
+button:active{transform:scale(.97)}
+.hidden{display:none!important}
+.greeting{font:500 clamp(42px,10vw,58px) "Cormorant Garamond",serif;direction:ltr;color:#fff7e9;margin:0 0 12px}
+.to{font-size:24px;color:var(--gold);margin:0 0 28px}
+.envelope-wrap{perspective:900px;margin:0 auto 20px;width:min(88%,390px)}
+.envelope{height:210px;position:relative;border:1px solid #c17c8c88;border-radius:7px;background:linear-gradient(145deg,#842b4c,#54152f);box-shadow:0 22px 50px #0006;cursor:pointer;display:grid;place-items:center;overflow:hidden;transition:transform .5s}
+.envelope:before{content:"";position:absolute;inset:0;background:linear-gradient(145deg,transparent 49.5%,#a94b68 50%,transparent 50.7%),linear-gradient(35deg,transparent 49.5%,#a94b68 50%,transparent 50.7%);opacity:.8}
+.seal{position:relative;z-index:1;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff0bd,#d7b66d);color:#6a3040;font-size:40px;box-shadow:0 5px 18px #16030b88}
+.hint{font-size:18px;color:#e7d3bf;margin:16px 0}
+.letter{background:var(--cream);color:var(--ink);border:7px double #d6c7b2;border-radius:9px;padding:28px 22px;min-height:300px;text-align:center;box-shadow:0 20px 55px #0007;animation:letterIn .8s ease both}
+@keyframes letterIn{from{opacity:0;transform:translateY(30px) scale(.97)}to{opacity:1;transform:none}}
+.letter h2{color:#70243e;font-size:28px;margin:0 0 12px}
+.letter p{font-size:23px;line-height:1.9;white-space:pre-line;margin:0}
+.signature{margin-top:22px!important;color:#8c6b55;font-size:19px!important}
+.footer{font-size:13px;color:#d9bfa888;margin-top:28px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:5}
+@media(max-width:360px){.timer{gap:6px}.unit{padding:9px 2px}.letter{padding:22px 14px}}
+</style>
+</head>
+<body>
+<div id="stars"></div><canvas id="confetti"></canvas>
+<main>
+<section class="screen" id="intro">
+  <div class="year">2027</div><div class="eyebrow">A NEW YEAR · A NEW CHAPTER</div>
+  <h1>العدّ التنازلي</h1>
+  <div class="rule"></div>
+  <div class="timer">
+    <div class="unit"><div class="num" id="days">00</div><small>يوم</small></div>
+    <div class="unit"><div class="num" id="hours">00</div><small>ساعة</small></div>
+    <div class="unit"><div class="num" id="minutes">00</div><small>دقيقة</small></div>
+    <div class="unit"><div class="num" id="seconds">00</div><small>ثانية</small></div>
+  </div>
+  <div class="rule"></div>
+  <p class="note">في آخر لحظات السنة… فيه هدية صغيرة مستنياك ✨</p>
+  <button id="start" style="margin-top:22px">افتح هديتك</button>
+</section>
+
+<section class="screen hidden" id="welcome">
+  <p class="greeting">Happy New Year</p>
+  <p class="to" id="welcomeName">إلى شخص مميز</p>
+  <div class="envelope-wrap"><div class="envelope" id="envelope" role="button" tabindex="0" aria-label="افتح الظرف"><div class="seal">✳</div></div></div>
+  <p class="hint">دوس على الظرف علشان تشوف المفاجأة</p>
+</section>
+
+<section class="screen hidden" id="letterScreen">
+  <p class="to">رسالة صغيرة ليك</p>
+  <article class="letter">
+    <h2 id="letterName">إلى شخص مميز</h2>
+    <p id="message"></p>
+    <p class="signature" id="signature"></p>
+  </article>
+  <p class="footer">بداية سنة جديدة… وأمنيات حلوة ليك 🤍</p>
+</section>
+</main>
+<script>
+// عدّل البيانات دي قبل ما تبعت الهدية:
+const GIFT = {
+  name: "اسم الشخص",
+  message: "سنة جديدة بدأت، ويا رب تكون مليانة راحة وفرحة ونجاحات.\nشكرًا على وجودك وعلى كل لحظة حلوة، وأتمنى السنة دي تحققلك كل اللي بتتمناه.\nكل سنة وإنت بخير، وتفضل دايمًا منوّر الدنيا بطريقتك.",
+  from: "من شخص بيتمنالك كل خير"
+};
+const $=id=>document.getElementById(id);
+$("welcomeName").textContent="إلى "+GIFT.name;
+$("letterName").textContent=GIFT.name;
+$("message").textContent=GIFT.message;
+$("signature").textContent=GIFT.from;
+const target=new Date("2027-01-01T00:00:00+02:00").getTime();
+function tick(){let d=Math.max(0,target-Date.now());let vals=[Math.floor(d/86400000),Math.floor(d/3600000)%24,Math.floor(d/60000)%60,Math.floor(d/1000)%60];["days","hours","minutes","seconds"].forEach((id,i)=>$(id).textContent=String(vals[i]).padStart(2,"0"))}
+tick();setInterval(tick,1000);
+$("start").onclick=()=>{ $("intro").classList.add("hidden");$("welcome").classList.remove("hidden");burst(); };
+function openLetter(){$("welcome").classList.add("hidden");$("letterScreen").classList.remove("hidden");burst();}
+$("envelope").onclick=openLetter;$("envelope").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openLetter()}};
+const stars=$("stars");for(let i=0;i<85;i++){let s=document.createElement("i");s.className="star";s.style.left=Math.random()*100+"%";s.style.top=Math.random()*100+"%";s.style.animationDelay=Math.random()*4+"s";s.style.opacity=.15+Math.random()*.6;stars.appendChild(s)}
+const canvas=$("confetti"),ctx=canvas.getContext("2d");let bits=[],raf;
+function resize(){canvas.width=innerWidth*devicePixelRatio;canvas.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}addEventListener("resize",resize);resize();
+function burst(){let w=innerWidth;for(let i=0;i<110;i++)bits.push({x:w/2+(Math.random()-.5)*100,y:innerHeight*.38,vx:(Math.random()-.5)*7,vy:-Math.random()*8-2,life:90+Math.random()*50,size:2+Math.random()*4,rot:Math.random()*6});if(!raf)animate()}
+function animate(){ctx.clearRect(0,0,innerWidth,innerHeight);bits=bits.filter(b=>b.life-->0&&b.y<innerHeight+20);for(let b of bits){b.x+=b.vx;b.y+=b.vy;b.vy+=.13;b.rot+=.08;ctx.save();ctx.translate(b.x,b.y);ctx.rotate(b.rot);ctx.fillStyle=["#e8d19a","#fff1d5","#b65c78","#f3c9d4"][Math.floor(Math.random()*4)];ctx.fillRect(-b.size/2,-b.size/2,b.size,b.size*1.7);ctx.restore()}if(bits.length)raf=requestAnimationFrame(animate);else{cancelAnimationFrame(raf);raf=null}}
+</script>
+</body></html>'''
+
+(out / "index.html").write_text(html, encoding="utf-8")
+readme = """هدية رأس السنة 2027 — نسخة مجانية
+
+1) افتح index.html في أي متصفح لمعاينة الموقع.
+2) لتخصيص الهدية، افتح الملف بمحرر نصوص وابحث عن:
+   const GIFT = {
+   غيّر name للاسم، وmessage للرسالة، وfrom لاسم المُرسل.
+3) للنشر المجاني: أنشئ حسابًا على Vercel، ثم اختر Add New > Project،
+   وارفع مجلد المشروع أو اربطه بمستودع GitHub. اجعل مجلد المشروع هو الجذر
+   وانشره كـ static site. لا يحتاج إلى build command.
+4) بعد النشر سيعطيك Vercel رابطًا يمكنك إرساله.
+
+ملاحظة: العداد مضبوط على منتصف الليل بتوقيت مصر يوم 1 يناير 2027.
+الخطوط الخارجية تحتاج اتصال إنترنت؛ الموقع نفسه يعمل بدونها بخط بديل.
+"""
+(out / "README.txt").write_text(readme, encoding="utf-8")
+zip_path = Path("/mnt/data/new_year_gift_2027.zip")
+with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
+    for p in out.iterdir():
+        z.write(p, arcname=p.name)
+print(f"Created: {zip_path} ({zip_path.stat().st_size} bytes)")
+print(f"Preview file: {out / 'index.html'}")
